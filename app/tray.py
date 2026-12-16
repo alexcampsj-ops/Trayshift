@@ -34,6 +34,13 @@ def _accion_convertir(formato_destino: str) -> None:
         mostrar_error(str(e))
 
 
+def _hacer_callback(formato: str):
+    """Devuelve un callback con el formato capturado correctamente."""
+    def callback(icon, item):
+        threading.Thread(target=_accion_convertir, args=(formato,), daemon=True).start()
+    return callback
+
+
 def _crear_menu() -> pystray.Menu:
     """Construye el menú contextual de la bandeja con submenús por categoría."""
 
@@ -41,10 +48,8 @@ def _crear_menu() -> pystray.Menu:
     items_imagen = [
         pystray.MenuItem(
             formato,
-            # Lambda con valor por defecto para capturar la variable del bucle.
-            lambda _, f=formato: threading.Thread(
-                target=_accion_convertir, args=(f,), daemon=True
-            ).start(),
+            # Se usa una función auxiliar para capturar correctamente la variable del bucle.
+            _hacer_callback(formato),
         )
         for formato in FORMATOS_IMAGEN
     ]
