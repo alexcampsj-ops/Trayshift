@@ -1,0 +1,6 @@
+# Dependencias de la aplicación
+Pillow>=10.0.0
+pystray>=0.19.0
+
+# Empaquetado (solo para desarrolladores)
+pyinstaller>=6.0.0
