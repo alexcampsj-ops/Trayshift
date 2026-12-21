@@ -6,14 +6,7 @@ Gestión de ventanas y diálogos con tkinter.
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
-
-# Extensiones aceptadas por categoría para el filtro del diálogo.
-FILTROS_IMAGEN = [
-    ("Imágenes", "*.jpg *.jpeg *.png"),
-    ("JPEG",     "*.jpg *.jpeg"),
-    ("PNG",      "*.png"),
-    ("Todos",    "*.*"),
-]
+from app.i18n import t
 
 
 def _root_oculto() -> tk.Tk:
@@ -33,8 +26,13 @@ def pedir_archivo_imagen() -> str | None:
     """
     root = _root_oculto()
     ruta = filedialog.askopenfilename(
-        title="Selecciona la imagen a convertir",
-        filetypes=FILTROS_IMAGEN,
+        title=t("dialogo_titulo"),
+        filetypes=[
+            (t("filtro_imagenes"), "*.jpg *.jpeg *.png"),
+            ("JPEG",               "*.jpg *.jpeg"),
+            ("PNG",                "*.png"),
+            (t("filtro_todos"),    "*.*"),
+        ],
     )
     root.destroy()
     return ruta if ruta else None
@@ -44,8 +42,8 @@ def mostrar_exito(ruta_destino: str) -> None:
     """Muestra una notificación de conversión exitosa."""
     root = _root_oculto()
     messagebox.showinfo(
-        "Conversión completada",
-        f"Archivo guardado en:\n{ruta_destino}",
+        t("exito_titulo"),
+        t("exito_mensaje", ruta=ruta_destino),
     )
     root.destroy()
 
@@ -53,7 +51,7 @@ def mostrar_exito(ruta_destino: str) -> None:
 def mostrar_error(mensaje: str) -> None:
     """Muestra una notificación de error."""
     root = _root_oculto()
-    messagebox.showerror("Error en la conversión", mensaje)
+    messagebox.showerror(t("error_titulo"), mensaje)
     root.destroy()
 
 
@@ -66,9 +64,8 @@ def preguntar_actualizacion(version_nueva: str) -> bool:
     """
     root = _root_oculto()
     respuesta = messagebox.askyesno(
-        "Actualización disponible",
-        f"Hay una nueva versión disponible: v{version_nueva}\n\n"
-        "¿Deseas actualizar ahora? La app se reiniciará automáticamente.",
+        t("update_titulo"),
+        t("update_mensaje", version=version_nueva),
     )
     root.destroy()
     return respuesta
@@ -78,7 +75,7 @@ def mostrar_sin_novedades(version_actual: str) -> None:
     """Informa al usuario que ya tiene la última versión instalada."""
     root = _root_oculto()
     messagebox.showinfo(
-        "Sin novedades",
-        f"Ya tienes la última versión instalada (v{version_actual}).",
+        t("sin_novedades_titulo"),
+        t("sin_novedades_msg", version=version_actual),
     )
     root.destroy()
