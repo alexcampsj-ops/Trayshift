@@ -55,3 +55,30 @@ def mostrar_error(mensaje: str) -> None:
     root = _root_oculto()
     messagebox.showerror("Error en la conversión", mensaje)
     root.destroy()
+
+
+def preguntar_actualizacion(version_nueva: str) -> bool:
+    """
+    Muestra un pop-up preguntando si el usuario desea actualizar.
+
+    Returns:
+        True si el usuario acepta, False si cancela.
+    """
+    root = _root_oculto()
+    respuesta = messagebox.askyesno(
+        "Actualización disponible",
+        f"Hay una nueva versión disponible: v{version_nueva}\n\n"
+        "¿Deseas actualizar ahora? La app se reiniciará automáticamente.",
+    )
+    root.destroy()
+    return respuesta
+
+
+def mostrar_sin_novedades(version_actual: str) -> None:
+    """Informa al usuario que ya tiene la última versión instalada."""
+    root = _root_oculto()
+    messagebox.showinfo(
+        "Sin novedades",
+        f"Ya tienes la última versión instalada (v{version_actual}).",
+    )
+    root.destroy()

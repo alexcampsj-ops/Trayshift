@@ -11,6 +11,7 @@ from PIL import Image
 
 from app.converter import FORMATOS_IMAGEN, convertir_imagen
 from app.gui import mostrar_error, mostrar_exito, pedir_archivo_imagen
+from app.updater import buscar_actualizacion_manual
 
 # Ruta al icono de la bandeja.
 ICONO = Path(__file__).parent.parent / "assets" / "icon.png"
@@ -56,6 +57,11 @@ def _crear_menu() -> pystray.Menu:
 
     return pystray.Menu(
         pystray.MenuItem("Imagen", pystray.Menu(*items_imagen)),
+        pystray.Menu.SEPARATOR,
+        pystray.MenuItem(
+            "Buscar actualizaciones",
+            lambda icon, _: buscar_actualizacion_manual(),
+        ),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Salir", lambda icon, _: icon.stop()),
     )

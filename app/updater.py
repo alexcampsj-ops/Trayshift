@@ -1,12 +1,11 @@
 """
 updater.py
 Comprueba si hay una nueva versión en GitHub Releases y,
-si la hay, la descarga en segundo plano y la instala en silencio.
+si la hay, pregunta al usuario si desea instalarla.
 """
 
 import os
 import subprocess
-import sys
 import tempfile
 import threading
 import urllib.request
@@ -17,7 +16,6 @@ from packaging.version import Version
 from app.version import __version__
 
 # Repositorio de GitHub donde se publican las releases.
-# Cambiar por el usuario/repositorio real antes de publicar.
 GITHUB_REPO = "alexcampsj-ops/Trayshift"
 API_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 
@@ -60,34 +58,30 @@ def _descargar_e_instalar(url: str) -> None:
     La app se cierra sola después de lanzar el instalador.
     """
     try:
-        # Descargar el instalador en un archivo temporal.
         tmp_dir = Path(tempfile.mkdtemp())
         instalador = tmp_dir / "Trayshift_Setup.exe"
 
         urllib.request.urlretrieve(url, instalador)
 
-        # Ejecutar el instalador en modo silencioso.
-        # /SILENT: instala sin mostrar ventanas.
-        # /CLOSEAPPLICATIONS: cierra la app actual si es necesario.
-        # /RESTARTAPPLICATIONS: reinicia la app al terminar.
         subprocess.Popen(
             [str(instalador), "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"],
             creationflags=subprocess.DETACHED_PROCESS,
         )
 
-        # Cerrar la instancia actual para que el instalador pueda reemplazar el .exe.
         os._exit(0)
 
     except Exception:
-        # Si algo falla, la app sigue funcionando normalmente.
         pass
 
 
 def verificar_actualizacion() -> None:
     """
-    Punto de entrada público. Lanza la comprobación en un hilo separado
-    para no bloquear el arranque de la app.
+    Verificación automática al arrancar la app.
+    Si hay versión nueva, pregunta al usuario si desea actualizar.
     """
+    # Importación aquí para evitar importación circular.
+    from app.gui import preguntar_actualizacion
+
     def _tarea():
         resultado = _obtener_ultima_version()
         if resultado is None:
@@ -96,6 +90,32 @@ def verificar_actualizacion() -> None:
         version_remota, url_instalador = resultado
 
         if Version(version_remota) > Version(__version__):
-            _descargar_e_instalar(url_instalador)
+            if preguntar_actualizacion(version_remota):
+                _descargar_e_instalar(url_instalador)
+
+    threading.Thread(target=_tarea, daemon=True).start()
+
+
+def buscar_actualizacion_manual() -> None:
+    """
+    Verificación manual desde el menú de la bandeja.
+    Siempre notifica al usuario con el resultado.
+    """
+    from app.gui import preguntar_actualizacion, mostrar_sin_novedades
+
+    def _tarea():
+        resultado = _obtener_ultima_version()
+
+        if resultado is None:
+            mostrar_sin_novedades(__version__)
+            return
+
+        version_remota, url_instalador = resultado
+
+        if Version(version_remota) > Version(__version__):
+            if preguntar_actualizacion(version_remota):
+                _descargar_e_instalar(url_instalador)
+        else:
+            mostrar_sin_novedades(__version__)
 
     threading.Thread(target=_tarea, daemon=True).start()
