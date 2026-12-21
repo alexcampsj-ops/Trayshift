@@ -18,7 +18,7 @@ from app.version import __version__
 
 # Repositorio de GitHub donde se publican las releases.
 # Cambiar por el usuario/repositorio real antes de publicar.
-GITHUB_REPO = "TU_USUARIO/Trayshift"
+GITHUB_REPO = "alexcampsj-ops/Trayshift"
 API_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 
 
